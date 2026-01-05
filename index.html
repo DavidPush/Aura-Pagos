@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA - Login</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="public/CSS/styles.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'purple-heart': '#5937b6',
+                        'casablanca': '#f6bd45',
+                        'shakespeare': '#46cacd',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-gradient-to-br from-purple-heart to-shakespeare min-h-screen flex items-center justify-center p-4">
+    <div class="w-full max-w-md">
+        <div class="bg-white rounded-3xl shadow-2xl overflow-hidden">
+            <!-- Header -->
+            <div class="bg-gradient-to-r from-purple-heart to-shakespeare text-white p-10 text-center">
+                <i class="fas fa-file-invoice-dollar text-5xl mb-4"></i>
+                <h1 class="text-4xl font-bold mb-2">AURA</h1>
+                <p class="text-lg opacity-90">Sistema de Gestión de Pagos</p>
+            </div>
+
+            <!-- Login Form -->
+            <div class="p-8">
+                <form id="loginForm">
+                    <div class="mb-6">
+                        <label class="block text-gray-700 font-semibold mb-2">Usuario</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-user text-purple-heart"></i>
+                            </div>
+                            <input type="text" id="username" required
+                                class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-shakespeare focus:outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <div class="mb-8">
+                        <label class="block text-gray-700 font-semibold mb-2">Contraseña</label>
+                        <div class="relative">
+                            <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                                <i class="fas fa-lock text-purple-heart"></i>
+                            </div>
+                            <input type="password" id="password" required
+                                class="w-full pl-10 pr-4 py-3 border-2 border-gray-200 rounded-xl focus:border-shakespeare focus:outline-none transition-colors">
+                        </div>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full bg-gradient-to-r from-purple-heart to-shakespeare text-white py-3 rounded-xl font-semibold hover:shadow-lg transform hover:-translate-y-0.5 transition-all duration-200">
+                        <i class="fas fa-sign-in-alt mr-2"></i>Ingresar
+                    </button>
+                </form>
+
+                <div class="mt-6 text-center text-sm text-gray-600">
+                    <p class="font-semibold mb-2">Usuarios de prueba:</p>
+                    <p>admin/admin | solicitante/123 | jefe/123</p>
+                    <p>gerente/123 | finanzas/123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <script src="public/JS/data.js"></script>
+    <script src="public/JS/utils.js"></script>
+    <script>
+        document.getElementById('loginForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+
+            DataManager.loadFromStorage();
+            const user = DataManager.usuarios.find(u => u.username === username && u.password === password);
+
+            if (user) {
+                sessionStorage.setItem('currentUser', JSON.stringify(user));
+                DataManager.addLog('Inicio de sesión', 'login', `Usuario ${user.nombre} inició sesión`);
+                window.location.href = 'dashboard.html';
+            } else {
+                showNotification('Usuario o contraseña incorrectos', 'error');
+            }
+        });
+    </script>
+</body>
+</html>

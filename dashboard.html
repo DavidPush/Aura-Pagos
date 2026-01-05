@@ -1,0 +1,653 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AURA - Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <link href="public/CSS/styles.css" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'purple-heart': '#5937b6',
+                        'casablanca': '#f6bd45',
+                        'shakespeare': '#46cacd',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50">
+    <!-- Navbar -->
+    <nav class="bg-gradient-to-r from-purple-heart to-purple-900 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+            <div class="flex justify-between items-center">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-file-invoice-dollar text-2xl"></i>
+                    <span class="text-xl font-bold">AURA - Sistema de Gestión de Pagos</span>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <div class="flex items-center space-x-2">
+                        <i class="fas fa-user-circle text-xl"></i>
+                        <span id="currentUserName" class="font-medium"></span>
+                        <span id="currentUserRole"
+                            class="bg-white text-purple-heart px-3 py-1 rounded-full text-sm font-semibold"></span>
+                    </div>
+                    <a href="/" onclick="logout(); return false;"
+                        class="bg-white/20 hover:bg-white/30 px-4 py-2 rounded-lg transition-colors inline-flex items-center">
+                        <i class="fas fa-sign-out-alt mr-2"></i>Salir
+                    </a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="flex relative">
+        <!-- Sidebar Toggle Button -->
+        <button id="sidebarToggle" onclick="toggleSidebar()"
+            class="fixed top-20 left-4 z-40 bg-purple-heart text-white p-2 rounded-lg shadow-lg hover:bg-purple-800 transition-colors lg:hidden">
+            <i class="fas fa-bars text-lg"></i>
+        </button>
+
+        <!-- Sidebar -->
+        <aside id="sidebar"
+            class="w-64 bg-white shadow-lg min-h-screen transition-all duration-300 ease-in-out fixed lg:static lg:translate-x-0 -translate-x-full z-30">
+            <div class="p-4 border-b flex items-center justify-between">
+                <h3 class="font-bold text-purple-heart text-lg">Menú</h3>
+                <button onclick="toggleSidebar()" class="lg:hidden text-gray-500 hover:text-gray-700">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <nav class="py-6">
+                <a href="#dashboard" onclick="navigateTo('dashboard')"
+                    class="nav-item active flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-home w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Dashboard</span>
+                </a>
+                <a href="#nueva-solicitud" onclick="navigateTo('nuevaSolicitud')" id="menuNuevaSolicitud"
+                    class="nav-item hidden flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-plus-circle w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Nueva Solicitud</span>
+                </a>
+                <a href="#mis-solicitudes" onclick="navigateTo('misSolicitudes')"
+                    class="nav-item flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-list w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Mis Solicitudes</span>
+                </a>
+                <a href="#aprobaciones" onclick="navigateTo('aprobaciones')" id="menuAprobaciones"
+                    class="nav-item hidden flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-check-circle w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Aprobaciones</span>
+                </a>
+                <a href="#finanzas" onclick="navigateTo('finanzas')" id="menuFinanzas"
+                    class="nav-item hidden flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-dollar-sign w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Finanzas</span>
+                </a>
+                <a href="#todas-solicitudes" onclick="navigateTo('todasSolicitudes')" id="menuTodasSolicitudes"
+                    class="nav-item hidden flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-folder-open w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Todas las Solicitudes</span>
+                </a>
+                <a href="#reportes" onclick="navigateTo('reportes')" id="menuReportes"
+                    class="nav-item hidden flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-chart-bar w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Reportes</span>
+                </a>
+                <a href="#administracion" onclick="navigateTo('administracion')" id="menuAdmin"
+                    class="nav-item hidden flex items-center px-6 py-3 text-gray-700 hover:bg-shakespeare/10 hover:border-l-4 hover:border-casablanca transition-all group">
+                    <i class="fas fa-cog w-6 text-purple-heart group-hover:text-shakespeare"></i>
+                    <span class="ml-3 font-medium">Administración</span>
+                </a>
+            </nav>
+        </aside>
+
+        <!-- Overlay for mobile -->
+        <div id="sidebarOverlay" onclick="toggleSidebar()"
+            class="fixed inset-0 bg-black bg-opacity-50 z-20 lg:hidden hidden"></div>
+
+        <!-- Main Content -->
+        <main class="flex-1 p-4 lg:p-8 transition-all duration-300">
+            <!-- Dashboard Section -->
+            <section id="sectionDashboard" class="content-section">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6 flex items-center">
+                    <i class="fas fa-chart-line mr-3"></i>Dashboard
+                </h2>
+
+                <!-- Stats Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                    <div
+                        class="stat-card bg-gradient-to-br from-casablanca to-yellow-600 text-white rounded-2xl p-6 shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+                        <h3 class="text-4xl font-bold mb-2" id="statPendientes">0</h3>
+                        <p class="text-lg opacity-90"><i class="fas fa-clock mr-2"></i>Pendientes</p>
+                    </div>
+                    <div
+                        class="stat-card bg-gradient-to-br from-green-500 to-green-700 text-white rounded-2xl p-6 shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+                        <h3 class="text-4xl font-bold mb-2" id="statAprobadas">0</h3>
+                        <p class="text-lg opacity-90"><i class="fas fa-check mr-2"></i>Aprobadas</p>
+                    </div>
+                    <div
+                        class="stat-card bg-gradient-to-br from-red-500 to-red-700 text-white rounded-2xl p-6 shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+                        <h3 class="text-4xl font-bold mb-2" id="statRechazadas">0</h3>
+                        <p class="text-lg opacity-90"><i class="fas fa-times mr-2"></i>Rechazadas</p>
+                    </div>
+                    <div
+                        class="stat-card bg-gradient-to-br from-shakespeare to-cyan-700 text-white rounded-2xl p-6 shadow-lg relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-white/10 rounded-full -mr-16 -mt-16"></div>
+                        <h3 class="text-4xl font-bold mb-2" id="statTotal">0</h3>
+                        <p class="text-lg opacity-90"><i class="fas fa-file-alt mr-2"></i>Total</p>
+                    </div>
+                </div>
+
+                <!-- Recent Requests -->
+                <div class="bg-white rounded-2xl shadow-lg p-6">
+                    <h5 class="text-xl font-bold text-purple-heart mb-4 flex items-center">
+                        <i class="fas fa-bell mr-2"></i>Solicitudes Recientes
+                    </h5>
+                    <div id="recentSolicitudes"></div>
+                </div>
+
+                <!-- Admin Widgets -->
+                <div id="adminWidgets" class="hidden mt-8 grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-casablanca">
+                        <h6 class="text-lg font-bold text-purple-heart mb-4">
+                            <i class="fas fa-history mr-2"></i>Actividad Reciente
+                        </h6>
+                        <div id="actividadReciente" class="max-h-80 overflow-y-auto pr-2"></div>
+                    </div>
+                    <div class="bg-white rounded-2xl shadow-lg p-6 border-l-4 border-casablanca">
+                        <h6 class="text-lg font-bold text-purple-heart mb-4">
+                            <i class="fas fa-exclamation-triangle mr-2"></i>Alertas del Sistema
+                        </h6>
+                        <div id="alertasSistema" class="max-h-80 overflow-y-auto pr-2">
+                            <p class="text-gray-600">
+                                <i class="fas fa-check-circle text-green-500 mr-2"></i>
+                                Sistema funcionando correctamente
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Nueva Solicitud Section -->
+            <section id="sectionNuevaSolicitud" class="content-section hidden">
+                <div class="mb-6">
+                    <h2 class="text-3xl font-bold text-purple-heart mb-2 flex items-center">
+                        <i class="fas fa-plus-circle mr-3"></i>Nueva Solicitud de Pago
+                    </h2>
+                    <p class="text-gray-600">Complete el formulario para crear una nueva solicitud de pago</p>
+                </div>
+
+                <div class="bg-white rounded-2xl shadow-xl p-6 lg:p-10 border border-gray-100">
+                    <form id="formSolicitud" class="space-y-8">
+                        <!-- Fechas y Mes -->
+                        <div class="border-b border-gray-200 pb-6">
+                            <h3 class="text-lg font-semibold text-purple-heart mb-4 flex items-center">
+                                <i class="fas fa-calendar-alt mr-2"></i>Información de Fechas
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Mes de Proceso <span class="text-red-500">*</span>
+                                    </label>
+                                    <select id="mesProceso" required class="form-select"
+                                        onchange="Forms.calcularGlosa()">
+                                        <option value="">Seleccione...</option>
+                                        <option value="Enero">Enero</option>
+                                        <option value="Febrero">Febrero</option>
+                                        <option value="Marzo">Marzo</option>
+                                        <option value="Abril">Abril</option>
+                                        <option value="Mayo">Mayo</option>
+                                        <option value="Junio">Junio</option>
+                                        <option value="Julio">Julio</option>
+                                        <option value="Agosto">Agosto</option>
+                                        <option value="Septiembre">Septiembre</option>
+                                        <option value="Octubre">Octubre</option>
+                                        <option value="Noviembre">Noviembre</option>
+                                        <option value="Diciembre">Diciembre</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Fecha de Proceso <span class="text-red-500">*</span>
+                                    </label>
+                                    <input type="date" id="fechaProceso" required class="form-input">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Fecha de Pago <span class="text-red-500">*</span>
+                                    </label>
+                                    <input type="date" id="fechaPago" required class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Empresa, Obra y Proceso -->
+                        <div class="border-b border-gray-200 pb-6">
+                            <h3 class="text-lg font-semibold text-purple-heart mb-4 flex items-center">
+                                <i class="fas fa-building mr-2"></i>Información de Empresa y Proceso
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Empresa <span class="text-red-500">*</span>
+                                    </label>
+                                    <select id="empresa" required class="form-select" onchange="Forms.calcularUNE()">
+                                        <option value="">Seleccione...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Obra <span class="text-red-500">*</span>
+                                    </label>
+                                    <select id="obra" required class="form-select" onchange="Forms.calcularUNE()">
+                                        <option value="">Seleccione...</option>
+                                    </select>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Proceso <span class="text-red-500">*</span>
+                                    </label>
+                                    <select id="proceso" required class="form-select"
+                                        onchange="Forms.calcularCuentas()">
+                                        <option value="">Seleccione...</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Códigos Generados -->
+                        <div class="border-b border-gray-200 pb-6">
+                            <h3 class="text-lg font-semibold text-purple-heart mb-4 flex items-center">
+                                <i class="fas fa-code mr-2"></i>Códigos Generados Automáticamente
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">UNE</label>
+                                    <input type="text" id="une" readonly class="form-input">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">Cuenta Objeto</label>
+                                    <input type="text" id="cuentaObjeto" readonly class="form-input">
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">Cuenta
+                                        Auxiliar</label>
+                                    <input type="text" id="cuentaAuxiliar" readonly class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Monto y Glosa -->
+                        <div class="border-b border-gray-200 pb-6">
+                            <h3 class="text-lg font-semibold text-purple-heart mb-4 flex items-center">
+                                <i class="fas fa-dollar-sign mr-2"></i>Información Financiera
+                            </h3>
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">
+                                        Monto <span class="text-red-500">*</span>
+                                    </label>
+                                    <div class="relative">
+                                        <input type="text" id="monto" required class="form-input" placeholder="$ 0">
+                                    </div>
+                                </div>
+                                <div>
+                                    <label class="block text-gray-700 font-semibold mb-2 text-sm">Glosa</label>
+                                    <input type="text" id="glosa" readonly class="form-input">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Observaciones -->
+                        <div class="border-b border-gray-200 pb-6">
+                            <h3 class="text-lg font-semibold text-purple-heart mb-4 flex items-center">
+                                <i class="fas fa-comment-alt mr-2"></i>Observaciones
+                            </h3>
+                            <textarea id="observaciones" rows="4" class="form-input"
+                                placeholder="Ingrese observaciones adicionales (opcional)"></textarea>
+                        </div>
+
+                        <!-- Adjuntar Documentos -->
+                        <div class="pb-6">
+                            <h3 class="text-lg font-semibold text-purple-heart mb-4 flex items-center">
+                                <i class="fas fa-paperclip mr-2"></i>Documentos Adjuntos
+                            </h3>
+                            <div id="fileUploadArea"
+                                class="border-2 border-dashed border-gray-300 rounded-xl p-12 text-center cursor-pointer hover:border-shakespeare hover:bg-shakespeare/5 transition-all duration-200">
+                                <i class="fas fa-cloud-upload-alt text-6xl text-gray-400 mb-4"></i>
+                                <p class="text-gray-600 font-medium mb-2">Arrastra archivos PDF aquí</p>
+                                <p class="text-gray-500 text-sm">o haz clic para seleccionar</p>
+                                <input type="file" id="documentos" multiple accept=".pdf" class="hidden">
+                            </div>
+                            <div id="fileList" class="mt-4 space-y-2"></div>
+                        </div>
+
+                        <!-- Botones de Acción -->
+                        <div class="flex flex-col sm:flex-row justify-end gap-4 pt-6 border-t border-gray-200">
+                            <button type="button" onclick="Forms.resetForm()" class="btn-secondary order-2 sm:order-1">
+                                <i class="fas fa-redo mr-2"></i>Limpiar Formulario
+                            </button>
+                            <button type="submit" class="btn-primary order-1 sm:order-2">
+                                <i class="fas fa-paper-plane mr-2"></i>Enviar Solicitud
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </section>
+
+            <!-- Mis Solicitudes Section -->
+            <section id="sectionMisSolicitudes" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6 flex items-center">
+                    <i class="fas fa-list mr-3"></i>Mis Solicitudes
+                </h2>
+
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gradient-to-r from-purple-heart to-shakespeare text-white">
+                                <tr>
+                                    <th class="px-6 py-4 text-left">ID</th>
+                                    <th class="px-6 py-4 text-left">Fecha</th>
+                                    <th class="px-6 py-4 text-left">Empresa</th>
+                                    <th class="px-6 py-4 text-left">Proceso</th>
+                                    <th class="px-6 py-4 text-left">Monto</th>
+                                    <th class="px-6 py-4 text-left">Estado</th>
+                                    <th class="px-6 py-4 text-left">Etapa</th>
+                                    <th class="px-6 py-4 text-left">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaMisSolicitudes" class="divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Aprobaciones Section -->
+            <section id="sectionAprobaciones" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6 flex items-center">
+                    <i class="fas fa-check-circle mr-3"></i>Aprobaciones Pendientes
+                </h2>
+
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gradient-to-r from-purple-heart to-shakespeare text-white">
+                                <tr>
+                                    <th class="px-6 py-4 text-left">ID</th>
+                                    <th class="px-6 py-4 text-left">Solicitante</th>
+                                    <th class="px-6 py-4 text-left">Fecha</th>
+                                    <th class="px-6 py-4 text-left">Empresa</th>
+                                    <th class="px-6 py-4 text-left">Proceso</th>
+                                    <th class="px-6 py-4 text-left">Monto</th>
+                                    <th class="px-6 py-4 text-left">Etapa</th>
+                                    <th class="px-6 py-4 text-left">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaAprobaciones" class="divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Finanzas Section -->
+            <section id="sectionFinanzas" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6 flex items-center">
+                    <i class="fas fa-dollar-sign mr-3"></i>Gestión Finanzas
+                </h2>
+
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gradient-to-r from-purple-heart to-shakespeare text-white">
+                                <tr>
+                                    <th class="px-6 py-4 text-left">ID</th>
+                                    <th class="px-6 py-4 text-left">Solicitante</th>
+                                    <th class="px-6 py-4 text-left">Fecha</th>
+                                    <th class="px-6 py-4 text-left">Empresa</th>
+                                    <th class="px-6 py-4 text-left">Proceso</th>
+                                    <th class="px-6 py-4 text-left">Monto</th>
+                                    <th class="px-6 py-4 text-left">Estado</th>
+                                    <th class="px-6 py-4 text-left">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaFinanzas" class="divide-y divide-gray-200"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Todas Solicitudes Section -->
+            <section id="sectionTodasSolicitudes" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6">
+                    <i class="fas fa-folder-open mr-3"></i>Todas las Solicitudes
+                </h2>
+                <div id="filtrosContainer"
+                    class="bg-gradient-to-r from-purple-heart/5 to-shakespeare/5 rounded-2xl p-6 mb-6">
+                    <div class="flex justify-between items-center mb-4">
+                        <h3 class="text-lg font-bold text-purple-heart flex items-center">
+                            <i class="fas fa-filter mr-2"></i>Filtros
+                        </h3>
+                        <button onclick="limpiarFiltros()" class="text-sm text-gray-600 hover:text-purple-heart">
+                            <i class="fas fa-redo mr-1"></i>Limpiar Filtros
+                        </button>
+                    </div>
+                    <div class="filter-panel">
+                        <div class="filter-group">
+                            <label class="filter-label">Buscar</label>
+                            <input type="text" id="filtroTexto" placeholder="ID, solicitante, empresa..."
+                                class="form-input" onkeyup="aplicarFiltros()">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Estado</label>
+                            <select id="filtroEstado" class="form-select" onchange="aplicarFiltros()">
+                                <option value="">Todos</option>
+                                <option value="Pendiente">Pendiente</option>
+                                <option value="Aprobado">Aprobado</option>
+                                <option value="Rechazado">Rechazado</option>
+                                <option value="Pagado">Pagado</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Fecha Desde</label>
+                            <input type="date" id="filtroFechaDesde" class="form-input" onchange="aplicarFiltros()">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Fecha Hasta</label>
+                            <input type="date" id="filtroFechaHasta" class="form-input" onchange="aplicarFiltros()">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Monto Mínimo</label>
+                            <input type="number" id="filtroMontoMin" placeholder="$ 0" class="form-input"
+                                onchange="aplicarFiltros()">
+                        </div>
+                        <div class="filter-group">
+                            <label class="filter-label">Monto Máximo</label>
+                            <input type="number" id="filtroMontoMax" placeholder="$ 999,999,999" class="form-input"
+                                onchange="aplicarFiltros()">
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-2xl shadow-lg overflow-hidden">
+                    <div class="overflow-x-auto">
+                        <table class="w-full">
+                            <thead class="bg-gradient-to-r from-purple-heart to-shakespeare text-white">
+                                <tr>
+                                    <th class="px-6 py-4 text-left">ID</th>
+                                    <th class="px-6 py-4 text-left">Solicitante</th>
+                                    <th class="px-6 py-4 text-left">Fecha</th>
+                                    <th class="px-6 py-4 text-left">Empresa</th>
+                                    <th class="px-6 py-4 text-left">Proceso</th>
+                                    <th class="px-6 py-4 text-left">Monto</th>
+                                    <th class="px-6 py-4 text-left">Estado</th>
+                                    <th class="px-6 py-4 text-left">Etapa</th>
+                                    <th class="px-6 py-4 text-left">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaTodasSolicitudes" class="divide-y divide-gray-200">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Reportes Section -->
+            <section id="sectionReportes" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6">
+                    <i class="fas fa-chart-bar mr-3"></i>Reportes y Analíticas
+                </h2>
+                <div id="reportesContainer"></div>
+            </section>
+
+            <!-- Administración Section -->
+            <section id="sectionAdministracion" class="content-section hidden">
+                <h2 class="text-3xl font-bold text-purple-heart mb-6">
+                    <i class="fas fa-cog mr-3"></i>Administración
+                </h2>
+                <div id="adminTabsContainer"></div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modals Container -->
+    <div id="modalsContainer">
+        <div id="previewModal"
+            class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-y-auto">
+                <div class="p-6 border-b border-gray-200 flex justify-between items-center sticky top-0 bg-white z-10">
+                    <h3 class="text-2xl font-bold text-purple-heart">
+                        <i class="fas fa-search mr-2"></i>Previsualizar Solicitud
+                    </h3>
+                    <button onclick="Forms.closePreview()" class="text-gray-500 hover:text-gray-700 transition-colors">
+                        <i class="fas fa-times text-xl"></i>
+                    </button>
+                </div>
+
+                <div class="p-6 space-y-6">
+                    <!-- Resumen General -->
+                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Información General</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Mes de Proceso</p>
+                                <p id="previewMes" class="font-medium text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Fecha de Proceso</p>
+                                <p id="previewFechaProceso" class="font-medium text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Fecha de Pago</p>
+                                <p id="previewFechaPago" class="font-medium text-gray-900">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Detalles de Empresa -->
+                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Empresa y Proceso</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Empresa</p>
+                                <p id="previewEmpresa" class="font-medium text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Obra</p>
+                                <p id="previewObra" class="font-medium text-gray-900">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Proceso</p>
+                                <p id="previewProceso" class="font-medium text-gray-900">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Códigos y Finanzas -->
+                    <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                        <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Detalles Financieros</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-4">
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">UNE</p>
+                                <p id="previewUne"
+                                    class="font-mono bg-white px-2 py-1 rounded border border-gray-200 text-sm">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Cta. Objeto</p>
+                                <p id="previewObjeto"
+                                    class="font-mono bg-white px-2 py-1 rounded border border-gray-200 text-sm">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Cta. Auxiliar</p>
+                                <p id="previewAuxiliar"
+                                    class="font-mono bg-white px-2 py-1 rounded border border-gray-200 text-sm">-</p>
+                            </div>
+                            <div>
+                                <p class="text-sm text-gray-500 mb-1">Monto</p>
+                                <p id="previewMonto" class="font-bold text-green-600 text-lg">-</p>
+                            </div>
+                        </div>
+                        <div>
+                            <p class="text-sm text-gray-500 mb-1">Glosa</p>
+                            <p id="previewGlosa"
+                                class="font-medium text-gray-900 italic bg-white p-3 rounded border border-gray-200">-
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Observaciones y Archivos -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Observaciones</h4>
+                            <p id="previewObservaciones" class="text-gray-700 whitespace-pre-wrap">-</p>
+                        </div>
+                        <div class="bg-gray-50 rounded-xl p-6 border border-gray-200">
+                            <h4 class="text-lg font-semibold text-gray-800 mb-4 border-b pb-2">Archivos Adjuntos</h4>
+                            <ul id="previewArchivos" class="space-y-2"></ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="p-6 border-t border-gray-200 bg-gray-50 flex justify-end space-x-4 rounded-b-2xl sticky bottom-0">
+                    <button onclick="Forms.closePreview()"
+                        class="px-6 py-2.5 rounded-xl border-2 border-gray-300 text-gray-700 font-semibold hover:bg-gray-100 transition-colors">
+                        <i class="fas fa-edit mr-2"></i>Volver a Editar
+                    </button>
+                    <button onclick="Forms.confirmSubmission()"
+                        class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-purple-heart to-shakespeare text-white font-bold shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all">
+                        <i class="fas fa-paper-plane mr-2"></i>Confirmar Envío
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification Container -->
+    <div id="notificationContainer" class="fixed top-4 right-4 z-50"></div>
+
+    <!-- Scripts -->
+    <script src="public/JS/data.js"></script>
+    <script src="public/JS/utils.js"></script>
+    <script src="public/JS/validation.js"></script>
+    <script src="public/JS/modals.js"></script>
+    <script src="public/JS/forms.js"></script>
+    <script src="public/JS/workflow.js"></script>
+    <script src="public/JS/admin.js"></script>
+    <script src="public/JS/reports.js"></script>
+    <script src="public/JS/app.js"></script>
+
+</body>
+
+</html>
